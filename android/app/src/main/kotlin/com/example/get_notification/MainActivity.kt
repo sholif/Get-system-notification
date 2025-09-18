@@ -7,9 +7,11 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.content.ContentResolver
+import io.flutter.plugin.common.EventChannel
 
 class MainActivity: FlutterActivity() {
     private val CHANNEL = "com.example.get_notification/notifications"
+    private val EVENT_CHANNEL = "com.example.get_notification/notification_events"
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -46,6 +48,19 @@ class MainActivity: FlutterActivity() {
                 }
             }
         }
+
+        // EventChannel setup
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL).setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    NotificationListenerService.setEventSink(events)
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    NotificationListenerService.setEventSink(null)
+                }
+            }
+        )
     }
 
     private fun isNotificationServiceEnabled(): Boolean {
